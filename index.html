@@ -616,6 +616,7 @@ async function startLive() {
       vote: (n, m) => setDoc(mref, { votes: { [n]: m || deleteField() } }, { merge: true }),
       reset: () => setDoc(mref, { menus: [], votes: {} })
     };
+    renderMenu();
   };
 
   $("btnEnter").onclick = () => {
