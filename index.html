@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>🍶 88즈 모임통장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #14121f; color: #f5efe6; min-height: 100vh; padding-bottom: 40px; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  .w { max-width: 520px; margin: 0 auto; padding: 0 14px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .sp { flex: 1; min-width: 0; }
+  .hide { display: none !important; }
+  .in { color: #6fd3a8; } .out { color: #ff7a7a; }
+
+  .tent { background: repeating-linear-gradient(90deg, #d62f2f 0 28px, #f0e6d8 28px 56px); height: 26px; border-radius: 0 0 50% 50% / 0 0 100% 100%; box-shadow: 0 6px 0 rgba(0,0,0,.3); }
+  .hd { text-align: center; padding: 18px 0 4px; position: relative; }
+  .hd h1 { font-family: "Do Hyeon", sans-serif; font-weight: 400; font-size: 40px; color: #ffcf5a; text-shadow: 0 0 8px rgba(255,180,60,.8), 0 0 22px rgba(255,120,40,.6); }
+  .lamp { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ffcf5a; box-shadow: 0 0 10px 3px rgba(255,200,90,.7); margin: 0 6px; vertical-align: middle; animation: flick 4s infinite; }
+  @keyframes flick { 0%, 90%, 100% { opacity: 1; } 93% { opacity: .4; } 95% { opacity: 1; } }
+  .hd .s { font-size: 13px; color: #c9bfae; }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; margin: 0 4px 1px 6px; vertical-align: middle; }
+  #liveTxt { margin-left: 4px; }
+  .live-dot.stale { background: #f59e0b; } .live-dot.dead { background: #ef4444; }
+
+  .table { background: #2a2433; border: 1px solid #3a3346; border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
+  .k { font-size: 12.5px; color: #a99fb5; font-weight: 700; }
+  .big { font-family: "Do Hyeon", sans-serif; font-size: 40px; color: #fff; line-height: 1.15; }
+  .sums { display: flex; gap: 14px; font-size: 13px; font-weight: 700; margin-top: 2px; flex-wrap: wrap; }
+  .sync { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #8d839a; gap: 8px; }
+  .chip-btn { font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 8px; background: #3a3346; color: #e9e3f2; white-space: nowrap; }
+  .h2 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+  .mnav { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+  .mnav button { width: 26px; height: 26px; border-radius: 8px; background: #3a3346; font-weight: 900; }
+  .mnav button:disabled { opacity: .35; cursor: default; }
+
+  .bottles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 14px; text-align: center; }
+  .btl { height: 64px; border-radius: 8px 8px 5px 5px; position: relative; background: #2f6b46; box-shadow: inset -4px 0 0 rgba(0,0,0,.2); }
+  .btl::before { content: ""; position: absolute; top: -10px; left: 50%; width: 10px; height: 12px; margin-left: -5px; background: inherit; border-radius: 3px 3px 0 0; }
+  .btl.no { background: #3a3346; }
+  .btl.part { background: linear-gradient(0deg, #2f6b46 0 var(--p), #3a3346 var(--p) 100%); }
+  .btl.part::before { background: #3a3346; }
+  .btl span { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 10.5px; font-weight: 800; color: #e8f5ec; }
+  .bn { font-size: 12px; font-weight: 800; margin-top: 4px; }
+  .bd { font-size: 10px; color: #8d839a; }
+
+  .arc { display: block; text-align: center; margin-top: 14px; padding: 12px; border-radius: 12px; background: #ffcf5a; color: #2a1d05; font-family: "Do Hyeon", sans-serif; font-size: 19px; text-decoration: none; box-shadow: 0 3px 0 #b8860b; }
+  .tx { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #3a3346; font-size: 14.5px; }
+  .tx:last-child { border-bottom: 0; }
+  .tx .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #3a3346; font-size: 15px; flex-shrink: 0; }
+  .tx .n { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx .s { font-size: 11.5px; color: #8d839a; margin-top: 1px; }
+  .tx .r { text-align: right; flex-shrink: 0; }
+  .tx .a { font-weight: 900; }
+  .tx .b { font-size: 11px; color: #8d839a; margin-top: 1px; }
+  .tx.unk .n { color: #f5c26b; }
+  .more { display: block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; background: #3a3346; font-weight: 800; font-size: 14px; color: #f5efe6; }
+  .empty { text-align: center; color: #8d839a; font-size: 13px; padding: 18px 0; }
+
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 14px 0 4px; }
+  .topbar h2 { font-family: "Do Hyeon", sans-serif; font-weight: 400; font-size: 24px; color: #ffcf5a; flex: 1; }
+  .back { padding: 7px 11px; border-radius: 10px; background: #2a2433; border: 1px solid #3a3346; font-weight: 800; font-size: 13px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button { font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: #3a3346; color: #c9bfae; }
+  .filters button.on { background: #ffcf5a; color: #2a1d05; }
+  .day { font-size: 12px; color: #a99fb5; font-weight: 800; margin: 14px 0 0; padding-bottom: 2px; border-bottom: 1px dashed #3a3346; }
+
+  .gate { text-align: center; padding: 30px 10px; }
+  .gate p { color: #c9bfae; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+  .gbtn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #222; font-weight: 800; padding: 11px 18px; border-radius: 12px; font-size: 15px; }
+  .who { position: absolute; right: 0; top: 10px; font-size: 11px; color: #8d839a; }
+  .who button { text-decoration: underline; font-size: 11px; color: #a99fb5; }
+  .demo { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: #ffcf5a; color: #2a1d05; font-size: 11.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px; z-index: 5; }
+</style>
+</head>
+<body>
+  <div class="tent"></div>
+  <div class="w">
+    <div class="hd">
+      <h1><span class="lamp"></span>88즈 모임통장<span class="lamp"></span></h1>
+      <div class="s">오늘도 한잔 할 돈은 있다<span id="liveDot" class="live-dot"></span><span id="liveTxt">불러오는 중…</span></div>
+    </div>
+
+    <!-- 입장 전 -->
+    <section id="gate" class="table gate hide">
+      <p id="gateMsg">🍶 88즈 친구들만 들어올 수 있어요.<br>단톡방에 올라온 <b>입장 링크</b>로 들어오거나,<br>입장 코드를 입력해 주세요.</p>
+      <div class="row" style="justify-content:center;gap:6px">
+        <input id="codeInput" type="text" autocomplete="off" placeholder="입장 코드" style="width:150px;padding:10px 12px;border-radius:10px;border:1px solid #3a3346;background:#14121f;color:#f5efe6;font-size:15px" />
+        <button class="gbtn" id="btnEnter">입장</button>
+      </div>
+    </section>
+
+    <!-- 메인 -->
+    <section id="mainView" class="hide">
+      <div class="table">
+        <div class="k">🍶 지금 테이블 위에 있는 돈</div>
+        <div class="big" id="balance">-</div>
+        <div class="sums"><span class="in" id="mIn"></span><span class="out" id="mOut"></span></div>
+        <div class="sync"><span id="syncTxt">잔액은 알림의 입출금으로 계산해요</span><button class="chip-btn" id="btnSync">🔄 앱 잔액과 맞추기</button></div>
+      </div>
+
+      <div class="table">
+        <div class="h2"><div class="k">🍾 회비 한 병씩 (월 1만원)</div>
+          <div class="mnav"><button id="feePrev">‹</button><span id="feeMonth"></span><button id="feeNext">›</button></div></div>
+        <div class="row" style="justify-content:space-between"><div class="k" id="feeCount"></div></div>
+        <div class="bottles" id="bottles"></div>
+      </div>
+
+      <a class="arc" href="https://lmc0591.github.io/MC_Arcade/">🕹️ 2차는 오락실이지! →</a>
+
+      <div class="table">
+        <div class="h2"><div class="k">🧾 최근 장부</div></div>
+        <div id="recent"></div>
+        <button class="more" id="btnAll">📜 입출금 내역 전체 보기</button>
+      </div>
+    </section>
+
+    <!-- 전체 내역 -->
+    <section id="allView" class="hide">
+      <div class="topbar"><button class="back" id="btnBack">← 돌아가기</button><h2>📜 전체 장부</h2></div>
+      <div class="table">
+        <div class="h2"><div class="mnav"><button id="allPrev">‹</button><span id="allMonth"></span><button id="allNext">›</button></div>
+          <button class="chip-btn" id="btnAllPeriod">전체 기간</button></div>
+        <div class="sums" id="allSums"></div>
+        <div class="filters" style="margin-top:10px">
+          <button data-f="all" class="on">전체</button><button data-f="in">입금</button><button data-f="out">출금</button>
+        </div>
+      </div>
+      <div class="table"><div id="allList"></div></div>
+    </section>
+  </div>
+  <div class="demo hide" id="demoBadge">시안 · 가짜 데이터예요</div>
+
+<script type="module">
+/* ===================== 설정 ===================== */
+const MEMBERS = ["민철", "준용", "재완", "기종", "정기", "동규", "민성"];
+const FEE = 10000;
+const ACCOUNT = "모임통장";          // 알림에서 이 단어가 들어간 쪽이 우리 모임통장
+const ACCOUNT_NO = "1098";           // 모임통장(1098)
+const firebaseConfig = {
+  apiKey: "AIzaSyDa127a0AG4StuWUbl5IVvbD1ZJNzQaXsc",
+  authDomain: "rhythm-8f189.firebaseapp.com",
+  projectId: "rhythm-8f189",
+  storageBucket: "rhythm-8f189.firebasestorage.app",
+  messagingSenderId: "546520305495",
+  appId: "1:546520305495:web:54871681d0ff75cbecb812"
+};
+const SDK = "https://www.gstatic.com/firebasejs/13.4.0";
+const DEMO = new URLSearchParams(location.search).has("demo");
+
+/* ===================== 상태 ===================== */
+const $ = id => document.getElementById(id);
+let raws = [];          // [{title, text, at(ms)}]
+let base = null;        // {balance, at(ms)}
+let txs = [];           // 정리된 거래 (최신순)
+let feeYM = ym(Date.now());
+let allYM = ym(Date.now()), allPeriod = false, allFilter = "all";
+let saveBase = null;    // (balance) => Promise
+
+/* ===================== 유틸 ===================== */
+function ym(ms) { const d = new Date(ms); return d.getFullYear() * 100 + d.getMonth() + 1; }
+function ymLabel(v) { return `${Math.floor(v / 100)}년 ${v % 100}월`; }
+function ymShift(v, n) { let y = Math.floor(v / 100), m = v % 100 + n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y * 100 + m; }
+function won(n) { return n.toLocaleString("ko-KR") + "원"; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+function dayLabel(ms) { const d = new Date(ms); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; }
+function shortDay(ms) { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} (${WD[d.getDay()]})`; }
+function timeLabel(ms) { const d = new Date(ms); const h = d.getHours(); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; }
+function ago(ms) { const m = Math.floor((Date.now() - ms) / 60000); if (m < 1) return "방금"; if (m < 60) return `${m}분 전`; const h = Math.floor(m / 60); if (h < 24) return `${h}시간 전`; return `${Math.floor(h / 24)}일 전`; }
+
+/* ===================== 알림 문구 해석 =====================
+   예) 제목 "모임통장 입금 1원"  / 내용 "이민철 → 모임통장(1098)"
+       제목 "모임통장 출금 5,000원" / 내용 "모임통장(1098) → 홍길동"   (출금 형식은 실제 알림 보고 조정)  */
+function parse(r) {
+  const title = r.title || "", text = r.text || "", all = title + " " + text;
+  if (!all.includes(ACCOUNT)) return null;                    // 모임통장과 무관한 알림
+  const m = all.match(/(입금|출금|결제|이체|취소)\s*([\d,]+)\s*원/);
+  const parts = text.split(/\s*(?:→|->|⟶|➝)\s*/);
+  let dir = null;
+  if (m) dir = m[1] === "입금" || m[1] === "취소" ? "in" : "out";
+  if (parts.length === 2) {                                   // 화살표 방향으로 한 번 더 확인
+    if (parts[1].includes(ACCOUNT)) dir = "in";
+    else if (parts[0].includes(ACCOUNT)) dir = "out";
+  }
+  const amount = m ? Number(m[2].replace(/,/g, "")) : NaN;
+  let who = "";
+  if (parts.length === 2) who = (dir === "in" ? parts[0] : parts[1]).trim();
+  who = who.replace(new RegExp(`${ACCOUNT}\\(?${ACCOUNT_NO}?\\)?`), "").trim() || "(이름 없음)";
+  if (!dir || !isFinite(amount)) return { at: r.at, unknown: true, raw: (title + " / " + text).trim() };
+  const member = MEMBERS.find(n => who.includes(n)) || null;
+  return { at: r.at, dir, amount, who, member, kind: m[1] };
+}
+
+function rebuild() {
+  // 같은 알림이 두 번 온 경우(같은 문구 + 같은 분) 하나만
+  const seen = new Set(), list = [];
+  for (const r of raws) {
+    const key = `${r.title}|${r.text}|${Math.floor(r.at / 60000)}`;
+    if (seen.has(key)) continue; seen.add(key);
+    const t = parse(r); if (t) list.push(t);
+  }
+  list.sort((a, b) => b.at - a.at);
+  // 현재 잔액 = 기준 잔액 + 기준 시점 이후 입출금
+  let bal = null;
+  if (base) {
+    bal = base.balance;
+    for (const t of list) if (!t.unknown && t.at > base.at) bal += t.dir === "in" ? t.amount : -t.amount;
+    let run = bal;                                             // 거래마다 "거래 후 잔액"
+    for (const t of list) { if (t.unknown) continue; t.after = run; run -= t.dir === "in" ? t.amount : -t.amount; }
+  }
+  txs = list;
+  render(bal);
+}
+
+/* ===================== 그리기 ===================== */
+function txRow(t, withDate) {
+  if (t.unknown) return `<div class="tx unk"><div class="ic">❔</div><div class="sp"><div class="n">확인 필요한 알림</div><div class="s">${esc(t.raw)}</div></div><div class="r"><div class="b">${withDate ? shortDay(t.at) + " " : ""}${timeLabel(t.at)}</div></div></div>`;
+  const icon = t.dir === "in" ? (t.member ? "🍶" : "⬇️") : "🍖";
+  const label = t.dir === "in" && t.member && t.amount >= FEE ? `${esc(t.who)} · 회비` : esc(t.who);
+  return `<div class="tx"><div class="ic">${icon}</div><div class="sp"><div class="n">${label}</div><div class="s">${withDate ? shortDay(t.at) + " " : ""}${timeLabel(t.at)} · ${t.dir === "in" ? "입금" : "출금"}</div></div>
+    <div class="r"><div class="a ${t.dir}">${t.dir === "in" ? "+" : "−"}${won(t.amount)}</div>${t.after != null ? `<div class="b">${won(t.after)}</div>` : ""}</div></div>`;
+}
+
+function sums(list) {
+  let i = 0, o = 0; for (const t of list) if (!t.unknown) t.dir === "in" ? i += t.amount : o += t.amount; return [i, o];
+}
+
+function render(bal) {
+  // 잔액
+  $("balance").textContent = bal == null ? "잔액 입력 필요" : won(bal);
+  const now = ym(Date.now()), cur = txs.filter(t => ym(t.at) === now);
+  const [ci, co] = sums(cur);
+  $("mIn").textContent = `${now % 100}월 +${won(ci)}`; $("mOut").textContent = `${now % 100}월 −${won(co)}`;
+  $("syncTxt").textContent = base ? `기준: ${dayLabel(base.at)} ${timeLabel(base.at)} ${won(base.balance)}` : "앱에 보이는 잔액을 한 번 입력해 주세요";
+
+  // 마지막 알림
+  const last = raws.reduce((m, r) => Math.max(m, r.at), 0);
+  const dot = $("liveDot"), hrs = (Date.now() - last) / 3600000;
+  dot.className = "live-dot" + (!last ? " dead" : hrs > 72 ? " dead" : hrs > 24 ? " stale" : "");
+  $("liveTxt").textContent = last ? `마지막 알림 ${ago(last)}` : "아직 받은 알림이 없어요";
+
+  // 회비
+  $("feeMonth").textContent = `${feeYM % 100}월`;
+  $("feeNext").disabled = feeYM >= now;
+  const paid = {};
+  for (const t of [...txs].reverse()) {
+    if (t.unknown || t.dir !== "in" || !t.member || ym(t.at) !== feeYM) continue;
+    const p = paid[t.member] || (paid[t.member] = { sum: 0, at: null });
+    p.sum += t.amount; if (!p.at && p.sum >= FEE) p.at = t.at;
+  }
+  let cnt = 0;
+  $("bottles").innerHTML = MEMBERS.map(n => {
+    const p = paid[n], full = p && p.sum >= FEE; if (full) cnt++;
+    const cls = full ? "" : p ? "part" : "no";
+    const pct = p ? Math.min(100, Math.round(p.sum / FEE * 100)) : 0;
+    const sub = full ? `${new Date(p.at).getMonth() + 1}/${new Date(p.at).getDate()}` : p ? `${(p.sum / 10000).toFixed(1).replace(/\.0$/, "")}만` : "아직";
+    return `<div><div class="btl ${cls}" style="--p:${pct}%"><span>${full ? "✔" : "?"}</span></div><div class="bn">${n}</div><div class="bd">${sub}</div></div>`;
+  }).join("");
+  $("feeCount").textContent = `${ymLabel(feeYM)} · ${cnt} / ${MEMBERS.length}병`;
+
+  // 최근 장부
+  $("recent").innerHTML = txs.length ? txs.slice(0, 5).map(t => txRow(t, true)).join("") : `<div class="empty">아직 기록된 입출금이 없어요</div>`;
+
+  renderAll();
+}
+
+function renderAll() {
+  $("allMonth").textContent = allPeriod ? "전체 기간" : ymLabel(allYM);
+  $("btnAllPeriod").textContent = allPeriod ? "월별로 보기" : "전체 기간";
+  $("allPrev").disabled = allPeriod; $("allNext").disabled = allPeriod || allYM >= ym(Date.now());
+  let list = allPeriod ? txs : txs.filter(t => ym(t.at) === allYM);
+  const [i, o] = sums(list);
+  $("allSums").innerHTML = `<span class="in">입금 +${won(i)}</span><span class="out">출금 −${won(o)}</span><span style="color:#a99fb5">${list.length}건</span>`;
+  if (allFilter !== "all") list = list.filter(t => !t.unknown && t.dir === allFilter);
+  if (!list.length) { $("allList").innerHTML = `<div class="empty">이 기간에는 내역이 없어요</div>`; return; }
+  let html = "", lastDay = "";
+  for (const t of list) {
+    const d = (allPeriod ? `${new Date(t.at).getFullYear()}년 ` : "") + dayLabel(t.at);
+    if (d !== lastDay) { html += `<div class="day">${d}</div>`; lastDay = d; }
+    html += txRow(t, false);
+  }
+  $("allList").innerHTML = html;
+}
+
+/* ===================== 화면 이동 ===================== */
+function show(view) {
+  $("gate").classList.toggle("hide", view !== "gate");
+  $("mainView").classList.toggle("hide", view !== "main");
+  $("allView").classList.toggle("hide", view !== "all");
+  window.scrollTo(0, 0);
+}
+$("btnAll").onclick = () => { allYM = ym(Date.now()); allPeriod = false; renderAll(); show("all"); history.pushState({ v: "all" }, ""); };
+$("btnBack").onclick = () => history.back();
+window.addEventListener("popstate", () => { if (!$("allView").classList.contains("hide")) show("main"); });
+$("feePrev").onclick = () => { feeYM = ymShift(feeYM, -1); rebuild(); };
+$("feeNext").onclick = () => { feeYM = ymShift(feeYM, 1); rebuild(); };
+$("allPrev").onclick = () => { allYM = ymShift(allYM, -1); renderAll(); };
+$("allNext").onclick = () => { allYM = ymShift(allYM, 1); renderAll(); };
+$("btnAllPeriod").onclick = () => { allPeriod = !allPeriod; renderAll(); };
+document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+  allFilter = b.dataset.f; document.querySelectorAll(".filters button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
+});
+$("btnSync").onclick = async () => {
+  const v = prompt("카카오뱅크 앱에 보이는 모임통장 잔액을 숫자로 입력해 주세요", base ? String(base.balance) : "");
+  if (v == null) return;
+  const n = Number(String(v).replace(/[^\d]/g, ""));
+  if (!isFinite(n) || String(v).replace(/[^\d]/g, "") === "") return alert("숫자만 입력해 주세요");
+  try { await saveBase(n); } catch (e) { alert("저장하지 못했어요: " + (e.code || e.message)); }
+};
+setInterval(() => { if (raws.length) rebuild(); }, 60000);   // "N분 전" 갱신
+
+/* ===================== 데모 데이터 ===================== */
+function startDemo() {
+  $("demoBadge").classList.remove("hide");
+  const D = (mo, d, h, mi) => new Date(2026, mo - 1, d, h, mi).getTime();
+  const IN = (who, amt) => ({ title: `모임통장 입금 ${amt.toLocaleString()}원`, text: `${who} → 모임통장(1098)` });
+  const OUT = (to, amt) => ({ title: `모임통장 출금 ${amt.toLocaleString()}원`, text: `모임통장(1098) → ${to}` });
+  raws = [
+    { ...IN("이민철", 10000), at: D(11, 1, 10, 5) }, { ...IN("김준용", 10000), at: D(11, 1, 21, 40) },
+    { ...IN("박재완", 10000), at: D(11, 2, 9, 12) }, { ...IN("이기종", 10000), at: D(11, 3, 19, 0) },
+    { ...IN("최정기", 10000), at: D(11, 5, 12, 30) }, { ...IN("정동규", 10000), at: D(11, 6, 8, 45) },
+    { ...IN("한민성", 10000), at: D(11, 10, 22, 10) }, { ...OUT("노포삼겹살", 132000), at: D(11, 21, 23, 5) },
+    { ...IN("이민철", 10000), at: D(12, 1, 10, 30) }, { ...IN("이기종", 10000), at: D(12, 1, 18, 15) },
+    { ...IN("김준용", 10000), at: D(12, 2, 20, 41) }, { ...IN("박재완", 10000), at: D(12, 3, 9, 2) },
+    { ...IN("정동규", 5000), at: D(12, 3, 21, 20) }, { ...OUT("고기집", 86500), at: D(12, 4, 13, 10) },
+    { ...IN("이민철", 1), at: D(12, 4, 15, 45) }
+  ];
+  base = { balance: 1250055, at: D(12, 4, 15, 50) };
+  saveBase = async n => { base = { balance: n, at: Date.now() }; rebuild(); };
+  show("main"); rebuild();
+}
+
+/* ===================== Firebase =====================
+   로그인 없이 "입장 코드"로 들어와요. 코드는 이 파일에 없고, 단톡방 링크(#코드)로만 나눠요.
+   데이터 위치: moim88/{입장코드}/raw/{알림}, moim88/{입장코드}/meta/state  (코드가 틀리면 Firestore 규칙이 막음) */
+const CODE_KEY = "moim88_code";
+function takeCodeFromLink() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, "")).trim();
+  if (h) { localStorage.setItem(CODE_KEY, h); history.replaceState(null, "", location.pathname + location.search); }
+  return localStorage.getItem(CODE_KEY) || "";
+}
+async function startLive() {
+  const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+  const { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+  const app = initializeApp(firebaseConfig, "moim88");
+  const db = getFirestore(app);
+  let unsub = [];
+
+  const gate = (msg) => {
+    unsub.forEach(u => u()); unsub = [];
+    if (msg) $("gateMsg").innerHTML = msg;
+    $("liveTxt").textContent = "입장 대기 중"; $("liveDot").className = "live-dot hide"; show("gate");
+  };
+  const enter = (code) => {
+    unsub.forEach(u => u()); unsub = [];
+    if (!code) return gate();
+    const root = ["moim88", code];
+    const wrong = e => {
+      if (e.code !== "permission-denied") return console.warn(e);
+      localStorage.removeItem(CODE_KEY);
+      gate("🙅 입장 코드가 맞지 않아요.<br>단톡방의 입장 링크로 다시 들어와 주세요.");
+    };
+    show("main");
+    unsub.push(onSnapshot(query(collection(db, ...root, "raw"), orderBy("at", "desc"), limit(3000)), snap => {
+      raws = snap.docs.map(d => { const v = d.data(); return { title: v.title || "", text: v.text || "", at: v.at ? v.at.toMillis() : Date.now() }; });
+      rebuild();
+    }, wrong));
+    unsub.push(onSnapshot(doc(db, ...root, "meta", "state"), snap => {
+      const v = snap.data(); base = v && v.at ? { balance: v.balance, at: v.at.toMillis() } : null; rebuild();
+    }, wrong));
+    saveBase = n => setDoc(doc(db, ...root, "meta", "state"), { balance: n, at: serverTimestamp() });
+  };
+
+  $("btnEnter").onclick = () => {
+    const c = $("codeInput").value.trim(); if (!c) return;
+    localStorage.setItem(CODE_KEY, c); enter(c);
+  };
+  $("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("btnEnter").click(); });
+  window.addEventListener("hashchange", () => enter(takeCodeFromLink()));
+  enter(takeCodeFromLink());
+}
+
+if (DEMO) startDemo(); else startLive().catch(e => { $("liveTxt").textContent = "연결 실패"; console.warn(e); });
+</script>
+</body>
+</html>
