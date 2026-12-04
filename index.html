@@ -140,6 +140,8 @@
 /* ===================== 설정 ===================== */
 const MEMBERS = ["민철", "준용", "재완", "기종", "정기", "동규", "민성"];
 const FEE = 10000;
+// 자동 기록을 시작하기 전에 낸 회비 (잔액에는 이미 들어 있어서 회비 표시만 바꿈)
+const MANUAL_PAID = { 202612: ["민철", "준용", "재완", "기종", "정기", "동규"] };
 const ACCOUNT = "모임통장";          // 알림에서 이 단어가 들어간 쪽이 우리 모임통장
 const ACCOUNT_NO = "1098";           // 모임통장(1098)
 const firebaseConfig = {
@@ -257,10 +259,11 @@ function render(bal) {
   }
   let cnt = 0;
   $("bottles").innerHTML = MEMBERS.map(n => {
-    const p = paid[n], full = p && p.sum >= FEE; if (full) cnt++;
+    const manual = (MANUAL_PAID[feeYM] || []).includes(n);
+    const p = paid[n], full = manual || (p && p.sum >= FEE); if (full) cnt++;
     const cls = full ? "" : p ? "part" : "no";
     const pct = p ? Math.min(100, Math.round(p.sum / FEE * 100)) : 0;
-    const sub = full ? `${new Date(p.at).getMonth() + 1}/${new Date(p.at).getDate()}` : p ? (p.sum < 1000 ? `${p.sum}원` : `${(p.sum / 10000).toFixed(1).replace(/\.0$/, "")}만`) : "아직";
+    const sub = full && !(p && p.at) ? "납부" : full ?`${new Date(p.at).getMonth() + 1}/${new Date(p.at).getDate()}` : p ? (p.sum < 1000 ? `${p.sum}원` : `${(p.sum / 10000).toFixed(1).replace(/\.0$/, "")}만`) : "아직";
     return `<div><div class="btl ${cls}" style="--p:${pct}%"><span>${full ? "✔" : "?"}</span></div><div class="bn">${n}</div><div class="bd">${sub}</div></div>`;
   }).join("");
   $("feeCount").textContent = `${ymLabel(feeYM)} · ${cnt} / ${MEMBERS.length}병`;
