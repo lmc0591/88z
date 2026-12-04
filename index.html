@@ -72,6 +72,36 @@
   .gbtn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #222; font-weight: 800; padding: 11px 18px; border-radius: 12px; font-size: 15px; }
   .who { position: absolute; right: 0; top: 10px; font-size: 11px; color: #8d839a; }
   .who button { text-decoration: underline; font-size: 11px; color: #a99fb5; }
+  /* 오늘 뭐 먹지? */
+  .mn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mn-chip { background: #3a3346; border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; display: inline-flex; gap: 5px; align-items: center; color: #f5efe6; }
+  .mn-chip .x { color: #8d839a; font-size: 11px; padding-left: 2px; }
+  .mn-chip.on { background: #6fd3a8; color: #10291e; }
+  .mn-add { display: flex; gap: 6px; margin-top: 8px; }
+  .mn-add input { flex: 1; min-width: 0; background: #14121f; border: 1px solid #3a3346; border-radius: 10px; color: #f5efe6; padding: 8px 10px; font-size: 14px; }
+  .mn-add button { background: #3a3346; color: #f5efe6; font-weight: 900; border-radius: 10px; padding: 0 14px; font-size: 16px; }
+  .mn-tabs { display: flex; gap: 4px; background: #14121f; border-radius: 12px; padding: 4px; margin-top: 12px; }
+  .mn-tabs button { flex: 1; color: #a99fb5; font-weight: 800; font-size: 13px; padding: 8px 0; border-radius: 9px; }
+  .mn-tabs button.on { background: #ffcf5a; color: #2a1d05; }
+  .mn-me { font-size: 12px; color: #a99fb5; margin-top: 12px; }
+  .mn-me .mn-chips { margin-top: 5px; }
+  .mn-me .mn-chip { padding: 4px 9px; font-size: 12px; }
+  .mn-row { position: relative; display: flex; align-items: center; gap: 8px; background: #14121f; border: 1.5px solid transparent; border-radius: 12px; padding: 9px 10px; margin-top: 6px; overflow: hidden; width: 100%; color: inherit; text-align: left; }
+  .mn-row.mine { border-color: #6fd3a8; }
+  .mn-row .bar { position: absolute; inset: 0 auto 0 0; background: rgba(255,207,90,.13); transition: width .4s; }
+  .mn-row b { position: relative; font-size: 14px; min-width: 64px; }
+  .mn-row .vw { position: relative; flex: 1; font-size: 11px; color: #a99fb5; }
+  .mn-row .cnt { position: relative; font-weight: 900; color: #ffcf5a; font-size: 14px; }
+  .mn-res { text-align: center; margin-top: 10px; font-family: "Do Hyeon", sans-serif; font-size: 22px; color: #ffcf5a; min-height: 28px; }
+  .mn-res small { display: block; font-family: -apple-system, "Malgun Gothic", sans-serif; font-size: 11.5px; color: #a99fb5; }
+  .mn-go { width: 100%; margin-top: 10px; background: #ffcf5a; color: #2a1d05; font-weight: 900; border-radius: 12px; padding: 11px; font-size: 15px; box-shadow: 0 3px 0 #b8860b; }
+  .mn-go:disabled { opacity: .6; }
+  .mn-opt { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c9bfae; margin-top: 10px; }
+  .wheel { position: relative; width: 240px; max-width: 80%; margin: 14px auto 0; }
+  .wheel svg { width: 100%; display: block; }
+  .wheel .wg { transform-origin: 0 0; }
+  .wheel .pin { position: absolute; left: 50%; top: -6px; width: 0; height: 0; margin-left: -11px; border: 11px solid transparent; border-top: 20px solid #ff5a5a; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .ladder svg { width: 100%; display: block; margin-top: 8px; }
   .demo { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: #ffcf5a; color: #2a1d05; font-size: 11.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px; z-index: 5; }
 </style>
 </head>
@@ -107,6 +137,8 @@
         <div class="row" style="justify-content:space-between"><div class="k" id="feeCount"></div></div>
         <div class="bottles" id="bottles"></div>
       </div>
+
+      <div class="table" id="menuCard"></div>
 
       <a class="arc" href="https://lmc0591.github.io/MC_Arcade/">🕹️ 2차는 오락실이지! →</a>
 
@@ -349,6 +381,140 @@ $("btnSync").onclick = async () => {
 };
 setInterval(() => { if (raws.length) rebuild(); }, 60000);   // "N분 전" 갱신
 
+/* ===================== 오늘 뭐 먹지? (투표 · 룰렛 · 사다리) =====================
+   후보와 투표는 다 같이 보는 곳(moim88/{코드}/menu/current)에 저장, 룰렛·사다리는 누른 사람 화면에서만 돌아요. */
+const MCOLORS = ["#ff7a59", "#ffcf5a", "#6fd3a8", "#5fb4ff", "#c58cff", "#ff8fb1", "#9be15d", "#ffa94d"];
+const MEMOJI = { 삼겹살: "🥓", 고기: "🥩", 소고기: "🥩", 치킨: "🍗", 곱창: "🔥", 막창: "🔥", 회: "🐟", 닭갈비: "🌶️", 족발: "🐷", 보쌈: "🐷", 국밥: "🍲", 피자: "🍕", 중식: "🥟", 짜장면: "🥟", 초밥: "🍣", 해산물: "🦐", 조개구이: "🦪", 전: "🥞", 파전: "🥞", 술집: "🍻" };
+const mem = m => MEMOJI[m] || "🍽️";
+const ME_KEY = "moim88_me";
+let menu = { menus: [], votes: {} };
+let menuOps = null;              // { add, remove, vote, reset } → Promise
+let menuTab = "vote", menuWeighted = true, menuBusy = false, menuDirty = false, menuLast = "";
+
+function menuTally() {
+  const t = Object.fromEntries(menu.menus.map(m => [m, []]));
+  for (const n of MEMBERS) { const m = menu.votes[n]; if (t[m]) t[m].push(n); }
+  return t;
+}
+function setMenu(v) { menu = { menus: Array.isArray(v && v.menus) ? v.menus : [], votes: (v && v.votes) || {} }; renderMenu(); }
+const menuDo = p => Promise.resolve(p).catch(e => alert("저장하지 못했어요: " + (e.code || e.message)));
+
+function renderMenu() {
+  if (menuBusy) { menuDirty = true; return; }
+  const el = $("menuCard"); if (!el) return;
+  const typed = $("mnIn") ? $("mnIn").value : "";
+  const me = localStorage.getItem(ME_KEY) || "";
+  const t = menuTally(), ms = menu.menus, max = Math.max(1, ...Object.values(t).map(v => v.length));
+  const voted = MEMBERS.filter(n => t[menu.votes[n]]);
+  el.innerHTML = `
+    <div class="h2"><div class="k">🍽️ 오늘 뭐 먹지?</div>${ms.length ? `<button class="chip-btn" id="mnReset">🧹 새로 시작</button>` : ""}</div>
+    <div class="mn-chips">${ms.length ? ms.map(m => `<span class="mn-chip">${mem(m)} ${esc(m)}<button class="x" data-del="${esc(m)}">✕</button></span>`).join("") : `<span style="font-size:12.5px;color:#8d839a">모임 날 먹고 싶은 메뉴를 넣어 보세요</span>`}</div>
+    <div class="mn-add"><input id="mnIn" placeholder="후보 메뉴 추가 (예: 족발)" maxlength="10" value="${esc(typed)}"><button id="mnAdd">＋</button></div>
+    ${ms.length ? `<div class="mn-tabs">${[["vote", "🗳️ 투표"], ["wheel", "🎡 룰렛"], ["ladder", "🪜 사다리"]].map(([k, l]) => `<button data-t="${k}" class="${menuTab === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="mnPanel"></div>` : ""}`;
+
+  const add = () => {
+    const v = $("mnIn").value.trim().slice(0, 10);
+    if (!v) return;
+    if (ms.includes(v)) return alert("이미 있는 메뉴예요");
+    if (ms.length >= 8) return alert("후보는 8개까지 넣을 수 있어요");
+    $("mnIn").value = ""; menuDo(menuOps.add(v));
+  };
+  $("mnAdd").onclick = add;
+  $("mnIn").onkeydown = e => { if (e.key === "Enter") add(); };
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (confirm(`'${b.dataset.del}'를 후보에서 뺄까요?`)) menuDo(menuOps.remove(b.dataset.del)); });
+  if ($("mnReset")) $("mnReset").onclick = () => { if (confirm("후보와 투표를 모두 지우고 새로 시작할까요?")) menuDo(menuOps.reset()); };
+  el.querySelectorAll(".mn-tabs button").forEach(b => b.onclick = () => { menuTab = b.dataset.t; renderMenu(); });
+  const p = $("mnPanel"); if (!p) return;
+
+  if (menuTab === "vote") {
+    p.innerHTML = `<div class="mn-me">나는 누구? <div class="mn-chips">${MEMBERS.map(n => `<button class="mn-chip ${me === n ? "on" : ""}" data-me="${n}">${n}${t[menu.votes[n]] ? " ✔" : ""}</button>`).join("")}</div></div>
+      ${ms.map(m => `<button class="mn-row ${me && menu.votes[me] === m ? "mine" : ""}" data-m="${esc(m)}"><span class="bar" style="width:${t[m].length / max * 100}%"></span><b>${mem(m)} ${esc(m)}</b><span class="vw">${t[m].join(" · ")}</span><span class="cnt">${t[m].length}</span></button>`).join("")}
+      <div class="mn-res"><small>${voted.length} / ${MEMBERS.length}명 투표${voted.length < MEMBERS.length ? ` · 아직: ${MEMBERS.filter(n => !voted.includes(n)).join(", ")}` : " · 다 했어요!"}</small></div>`;
+    p.querySelectorAll("[data-me]").forEach(b => b.onclick = () => { localStorage.setItem(ME_KEY, b.dataset.me); renderMenu(); });
+    p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+      if (!me) return alert("위에서 내 이름부터 눌러 주세요");
+      menuDo(menuOps.vote(me, menu.votes[me] === b.dataset.m ? null : b.dataset.m));
+    });
+  } else if (menuTab === "wheel") {
+    p.innerHTML = `<label class="mn-opt"><input type="checkbox" id="mnW" ${menuWeighted ? "checked" : ""}> 표 많이 받은 메뉴는 칸을 넓게 (0표는 1칸)</label><div id="mnWheel"></div><button class="mn-go" id="mnSpin">🎡 돌려!</button><div class="mn-res" id="mnRes">${menuLast}</div>`;
+    const spin = mountWheel($("mnWheel"), ms, ms.map(m => menuWeighted ? Math.max(1, t[m].length) : 1));
+    $("mnW").onchange = e => { menuWeighted = e.target.checked; renderMenu(); };
+    $("mnSpin").onclick = async () => {
+      menuBusy = true; $("mnSpin").disabled = true; $("mnRes").textContent = "두구두구…";
+      const m = await spin();
+      menuLast = `${mem(m)} 오늘은 ${esc(m)}!`; $("mnRes").innerHTML = menuLast; $("mnSpin").disabled = false;
+      menuBusy = false; if (menuDirty) renderMenu();
+    };
+  } else {
+    if (ms.length < 2) { p.innerHTML = `<div class="mn-res"><small>사다리는 후보가 2개 이상이어야 해요</small></div>`; return; }
+    const bottoms = Array(ms.length).fill("꽝"); bottoms[Math.floor(Math.random() * ms.length)] = "🎯당첨";
+    p.innerHTML = `<div id="mnLadder"></div><button class="mn-go" id="mnRun">🪜 다 같이 타기</button><div class="mn-res" id="mnRes"></div>`;
+    const go = mountLadder($("mnLadder"), ms, bottoms);
+    $("mnRun").onclick = async () => {
+      menuBusy = true; $("mnRun").disabled = true;
+      const ends = await go(), w = ms[ends.findIndex(e => bottoms[e] !== "꽝")];
+      $("mnRes").innerHTML = `${mem(w)} 오늘은 ${esc(w)}!`;
+      $("mnRun").textContent = "🪜 새 사다리로 다시"; $("mnRun").disabled = false; $("mnRun").onclick = () => { menuBusy = false; renderMenu(); };
+    };
+  }
+  menuDirty = false;
+}
+
+/* 룰렛: 칸 크기(weights)대로 그리고, spin()이 당첨 메뉴를 돌려줘요 */
+function mountWheel(el, items, weights) {
+  const tot = weights.reduce((a, b) => a + b, 0) || 1;
+  let a = 0;
+  const segs = items.map((m, i) => { const w = weights[i] / tot * 360, g = { m, s: a, e: a + w, c: MCOLORS[i % MCOLORS.length] }; a += w; return g; });
+  const P = (deg, r) => `${(Math.sin(deg * Math.PI / 180) * r).toFixed(2)} ${(-Math.cos(deg * Math.PI / 180) * r).toFixed(2)}`;
+  const body = segs.map(g => g.e - g.s >= 359.9 ? `<circle r="88" fill="${g.c}"/>`
+      : `<path d="M0 0 L${P(g.s, 88)} A88 88 0 ${g.e - g.s > 180 ? 1 : 0} 1 ${P(g.e, 88)} Z" fill="${g.c}" stroke="#2a2433" stroke-width="1.5"/>`).join("")
+    + segs.map(g => `<text transform="rotate(${(g.s + g.e) / 2}) translate(0 -56)" text-anchor="middle" dominant-baseline="middle" font-size="${g.m.length > 3 ? 10.5 : 13}" font-weight="900" fill="#2a1d05">${esc(g.m)}</text>`).join("");
+  const bulbs = Array.from({ length: 16 }, (_, i) => `<circle cx="${(Math.sin(i * Math.PI / 8) * 94).toFixed(2)}" cy="${(-Math.cos(i * Math.PI / 8) * 94).toFixed(2)}" r="2.6" fill="${i % 2 ? "#fff3c4" : "#ffcf5a"}"/>`).join("");
+  el.innerHTML = `<div class="wheel"><div class="pin"></div><svg viewBox="-100 -100 200 200"><circle r="99" fill="#3b220f"/><g class="wg">${body}</g>${bulbs}<circle r="13" fill="#2a2433" stroke="#ffcf5a" stroke-width="3"/></svg></div>`;
+  const g = el.querySelector(".wg");
+  let cur = 0;
+  return () => new Promise(res => {
+    const p = Math.random() * 360, hit = segs.find(x => p >= x.s && p < x.e) || segs[segs.length - 1];
+    cur = cur - (cur % 360) + 360 * 6 + (360 - p);
+    g.style.transition = "transform 4.2s cubic-bezier(.15,.7,.1,1)";
+    g.style.transform = `rotate(${cur}deg)`;
+    setTimeout(() => res(hit.m), 4300);
+  });
+}
+
+/* 사다리: 위(메뉴) → 아래(당첨/꽝). 실행하면 모든 줄을 그리고 각 메뉴가 닿은 칸 번호를 돌려줘요 */
+function mountLadder(el, tops, bottoms) {
+  const n = tops.length, W = 300, H = 230, pad = 26, L = 9;
+  const gap = (W - pad * 2) / (n - 1), X = i => pad + i * gap, Y = k => 34 + (k + 1) * (H - 68) / (L + 1);
+  const rung = Array.from({ length: L }, () => Array(n).fill(false));
+  for (let k = 0; k < L; k++) for (let i = 0; i < n - 1; i++) if (!(i && rung[k][i - 1]) && Math.random() < .45) rung[k][i] = true;
+  const trace = c => {
+    const pts = [[X(c), 26]];
+    for (let k = 0; k < L; k++) {
+      pts.push([X(c), Y(k)]);
+      if (rung[k][c]) { c++; pts.push([X(c), Y(k)]); } else if (c > 0 && rung[k][c - 1]) { c--; pts.push([X(c), Y(k)]); }
+    }
+    pts.push([X(c), H - 26]);
+    return { pts, end: c };
+  };
+  let lines = "";
+  for (let i = 0; i < n; i++) lines += `<line x1="${X(i)}" y1="26" x2="${X(i)}" y2="${H - 26}" stroke="#5c5670" stroke-width="3" stroke-linecap="round"/>`;
+  for (let k = 0; k < L; k++) for (let i = 0; i < n - 1; i++) if (rung[k][i]) lines += `<line x1="${X(i)}" y1="${Y(k)}" x2="${X(i + 1)}" y2="${Y(k)}" stroke="#5c5670" stroke-width="3" stroke-linecap="round"/>`;
+  const fs = n > 6 ? 10 : 12;
+  const labels = tops.map((t, i) => `<text x="${X(i)}" y="15" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${MCOLORS[i % MCOLORS.length]}">${esc(t)}</text>`).join("")
+    + bottoms.map((b, i) => `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${b === "꽝" ? "#8d839a" : "#ffcf5a"}">${esc(b)}</text>`).join("");
+  el.innerHTML = `<div class="ladder"><svg viewBox="0 0 ${W} ${H}">${lines}<g class="paths"></g>${labels}</svg></div>`;
+  const layer = el.querySelector(".paths");
+  const run = (c, delay) => {
+    const { pts, end } = trace(c);
+    const len = pts.reduce((s, p, i) => i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0);
+    layer.insertAdjacentHTML("beforeend", `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${MCOLORS[c % MCOLORS.length]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" style="stroke-dasharray:${len};stroke-dashoffset:${len};transition:stroke-dashoffset 1.6s ease ${delay}s"/>`);
+    const pl = layer.lastElementChild; pl.getBoundingClientRect(); setTimeout(() => pl.style.strokeDashoffset = 0, 30);
+    return end;
+  };
+  return () => { layer.innerHTML = ""; const ends = tops.map((_, i) => run(i, i * .35)); return new Promise(r => setTimeout(() => r(ends), 1700 + n * 350)); };
+}
+
 /* ===================== 데모 데이터 ===================== */
 function startDemo() {
   $("demoBadge").classList.remove("hide");
@@ -368,6 +534,13 @@ function startDemo() {
   ];
   base = { balance: 1250055, at: D(12, 4, 15, 50) };
   saveBase = async n => { base = { balance: n, at: Date.now() }; rebuild(); };
+  menuOps = {
+    add: async m => setMenu({ ...menu, menus: [...menu.menus, m] }),
+    remove: async m => setMenu({ ...menu, menus: menu.menus.filter(x => x !== m) }),
+    vote: async (n, m) => { const v = { ...menu.votes }; if (m) v[n] = m; else delete v[n]; setMenu({ ...menu, votes: v }); },
+    reset: async () => setMenu({ menus: [], votes: {} })
+  };
+  setMenu({ menus: ["삼겹살", "치킨", "곱창", "회", "닭갈비"], votes: { 민철: "삼겹살", 준용: "치킨", 재완: "삼겹살", 기종: "곱창", 정기: "치킨", 동규: "삼겹살" } });
   show("main"); rebuild();
 }
 
@@ -399,7 +572,7 @@ async function loadRaw(code) {
 }
 async function startLive() {
   const { initializeApp } = await import(`${SDK}/firebase-app.js`);
-  const { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+  const { getFirestore, onSnapshot, doc, setDoc, serverTimestamp, arrayUnion, arrayRemove, deleteField } = await import(`${SDK}/firebase-firestore.js`);
   const app = initializeApp(firebaseConfig, "moim88");
   const db = getFirestore(app);
   let unsub = [];
@@ -434,6 +607,15 @@ async function startLive() {
       const v = snap.data(); base = v && v.at ? { balance: v.balance, at: v.at.toMillis() } : null; rebuild();
     }, wrong));
     saveBase = n => setDoc(doc(db, ...root, "meta", "state"), { balance: n, at: serverTimestamp() });
+    // 오늘 뭐 먹지? 후보·투표 (합쳐 쓰기라 여러 명이 동시에 눌러도 서로 덮어쓰지 않아요)
+    const mref = doc(db, ...root, "menu", "current");
+    unsub.push(onSnapshot(mref, snap => setMenu(snap.data()), e => console.warn(e)));
+    menuOps = {
+      add: m => setDoc(mref, { menus: arrayUnion(m) }, { merge: true }),
+      remove: m => setDoc(mref, { menus: arrayRemove(m) }, { merge: true }),
+      vote: (n, m) => setDoc(mref, { votes: { [n]: m || deleteField() } }, { merge: true }),
+      reset: () => setDoc(mref, { menus: [], votes: {} })
+    };
   };
 
   $("btnEnter").onclick = () => {
