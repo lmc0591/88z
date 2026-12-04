@@ -98,7 +98,7 @@
         <div class="k">🍶 지금 테이블 위에 있는 돈</div>
         <div class="big" id="balance">-</div>
         <div class="sums"><span class="in" id="mIn"></span><span class="out" id="mOut"></span></div>
-        <div class="sync"><span id="syncTxt">잔액은 알림의 입출금으로 계산해요</span><button class="chip-btn" id="btnSync">🔄 앱 잔액과 맞추기</button></div>
+        <div class="sync"><span id="syncTxt">잔액은 알림의 입출금으로 계산해요</span><button class="chip-btn hide" id="btnSync">🔄 앱 잔액과 맞추기</button></div>
       </div>
 
       <div class="table">
@@ -139,6 +139,9 @@ const MEMBERS = ["민철", "준용", "재완", "기종", "정기", "동규", "�
 const FEE = 10000;
 // 자동 기록을 시작하기 전에 낸 회비 (잔액에는 이미 들어 있어서 회비 표시만 바꿈)
 const MANUAL_PAID = { 202612: ["민철", "준용", "재완", "기종", "정기", "동규"] };
+// "앱 잔액과 맞추기"는 이 기기들에서만 보이고, Firestore 규칙도 이 기기들만 저장을 허락해요.
+// 기기 ID 확인: 주소 뒤에 ?me=1 을 붙여 열면 그 기기의 ID가 떠요.
+const OWNER_UIDS = [];
 const ACCOUNT = "모임통장";          // 알림에서 이 단어가 들어간 쪽이 우리 모임통장
 const ACCOUNT_NO = "1098";           // 모임통장(1098)
 const firebaseConfig = {
@@ -160,6 +163,7 @@ let txs = [];           // 정리된 거래 (최신순)
 let feeYM = ym(Date.now());
 let allYM = ym(Date.now()), allPeriod = false, allFilter = "all";
 let saveBase = null;    // (balance) => Promise
+let isOwner = false;     // 잔액 맞추기 권한이 있는 기기인지
 
 /* ===================== 유틸 ===================== */
 function ym(ms) { const d = new Date(ms); return d.getFullYear() * 100 + d.getMonth() + 1; }
@@ -265,7 +269,7 @@ function render(bal) {
   const now = ym(Date.now()), cur = txs.filter(t => ym(t.at) === now);
   const [ci, co] = sums(cur);
   $("mIn").textContent = `${now % 100}월 +${won(ci)}`; $("mOut").textContent = `${now % 100}월 −${won(co)}`;
-  $("syncTxt").textContent = base ? `기준: ${dayLabel(base.at)} ${timeLabel(base.at)} ${won(base.balance)}` : "앱에 보이는 잔액을 한 번 입력해 주세요";
+  $("syncTxt").textContent = base ? `기준: ${dayLabel(base.at)} ${timeLabel(base.at)} ${won(base.balance)}` : isOwner ? "앱에 보이는 잔액을 한 번 입력해 주세요" : "잔액 기준을 아직 맞추지 않았어요";
 
   // 마지막 알림
   const last = raws.reduce((m, r) => Math.max(m, r.at), 0);
@@ -348,6 +352,7 @@ setInterval(() => { if (raws.length) rebuild(); }, 60000);   // "N분 전" 갱�
 /* ===================== 데모 데이터 ===================== */
 function startDemo() {
   $("demoBadge").classList.remove("hide");
+  isOwner = true; $("btnSync").classList.remove("hide");
   const D = (mo, d, h, mi) => new Date(2026, mo - 1, d, h, mi).getTime();
   const IN = (who, amt) => ({ title: `모임통장 입금 ${amt.toLocaleString()}원`, text: `${who} → 모임통장(1098)` });
   const OUT = (to, amt) => ({ title: `모임통장 출금 ${amt.toLocaleString()}원`, text: `모임통장(1098) → ${to}` });
@@ -438,6 +443,29 @@ async function startLive() {
   $("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("btnEnter").click(); });
   window.addEventListener("hashchange", () => enter(takeCodeFromLink()));
   enter(takeCodeFromLink());
+  checkOwner(app).catch(e => console.warn(e));
+}
+
+/* 주인 기기 확인: ?me=1 로 한 번 연 기기만 익명 로그인을 해서 기기 ID를 받아요(친구들 폰은 로그인 안 함). */
+const OWNER_KEY = "moim88_owner";
+async function checkOwner(app) {
+  const wantMe = new URLSearchParams(location.search).has("me");
+  if (wantMe) localStorage.setItem(OWNER_KEY, "1");
+  if (!localStorage.getItem(OWNER_KEY)) return;
+  const { getAuth, signInAnonymously, onAuthStateChanged } = await import(`${SDK}/firebase-auth.js`);
+  const auth = getAuth(app);
+  let shown = false;
+  onAuthStateChanged(auth, u => {
+    if (!u) return signInAnonymously(auth).catch(e => console.warn(e));
+    isOwner = OWNER_UIDS.includes(u.uid);
+    $("btnSync").classList.toggle("hide", !isOwner);
+    rebuild();
+    if (wantMe && !shown) {
+      shown = true;
+      history.replaceState(null, "", location.pathname);
+      prompt(isOwner ? "✅ 이 기기는 잔액 맞추기 권한이 있어요. 기기 ID:" : "이 기기의 ID예요. 복사해서 보내 주세요:", u.uid);
+    }
+  });
 }
 
 if (DEMO) startDemo(); else startLive().catch(e => { $("liveTxt").textContent = "연결 실패"; console.warn(e); });
