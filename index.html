@@ -260,7 +260,7 @@ function render(bal) {
     const p = paid[n], full = p && p.sum >= FEE; if (full) cnt++;
     const cls = full ? "" : p ? "part" : "no";
     const pct = p ? Math.min(100, Math.round(p.sum / FEE * 100)) : 0;
-    const sub = full ? `${new Date(p.at).getMonth() + 1}/${new Date(p.at).getDate()}` : p ? `${(p.sum / 10000).toFixed(1).replace(/\.0$/, "")}만` : "아직";
+    const sub = full ? `${new Date(p.at).getMonth() + 1}/${new Date(p.at).getDate()}` : p ? (p.sum < 1000 ? `${p.sum}원` : `${(p.sum / 10000).toFixed(1).replace(/\.0$/, "")}만`) : "아직";
     return `<div><div class="btl ${cls}" style="--p:${pct}%"><span>${full ? "✔" : "?"}</span></div><div class="bn">${n}</div><div class="bd">${sub}</div></div>`;
   }).join("");
   $("feeCount").textContent = `${ymLabel(feeYM)} · ${cnt} / ${MEMBERS.length}병`;
