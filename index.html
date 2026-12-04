@@ -10,26 +10,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #14121f; color: #f5efe6; min-height: 100vh; padding-bottom: 40px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #1a0d10; color: #f5efe6; min-height: 100vh; padding-bottom: 40px; overflow-x: hidden; }
+  /* 네온 골목 배경 + 탄산 기포 */
+  #bg, #fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  #fx { z-index: 1; }
+  #bg { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2232%22%3E%3Crect%20width%3D%2264%22%20height%3D%2232%22%20fill%3D%22%233d1d1f%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2212%22%20fill%3D%22%2345211f%22%2F%3E%3Crect%20x%3D%2234%22%20y%3D%2218%22%20width%3D%2228%22%20height%3D%2212%22%20fill%3D%22%2336191b%22%2F%3E%3Cpath%20d%3D%22M0%201H64M0%2017H64M32%201V17M1%2017V32M63%2017V32%22%20stroke%3D%22%23170a0c%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E") 0 0 / 64px 32px; }
+  #bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 40% at 50% 12%, rgba(255,60,160,.18), transparent 70%), radial-gradient(ellipse at center, transparent 25%, rgba(0,0,0,.8)); }
+  .bub { position: absolute; bottom: -20px; border-radius: 50%; border: 1px solid rgba(255,230,160,.5); background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), rgba(255,210,100,.06) 60%); animation: rise linear infinite; }
+  @keyframes rise { to { transform: translate(var(--dx), -112vh); } }
+  @keyframes neon { 0%, 17%, 21%, 24%, 60%, 64%, 100% { opacity: 1; } 19%, 23%, 62% { opacity: .35; } }
+  .neon-sign { position: absolute; top: 8px; font-family: "Do Hyeon", sans-serif; font-size: 15px; padding: 1px 7px; border-radius: 8px; border: 2px solid currentColor; }
+  .ns1 { right: 0; color: #6fffe6; transform: rotate(-6deg); box-shadow: 0 0 8px #18e0c0, inset 0 0 8px #18e0c0; text-shadow: 0 0 6px #18e0c0; animation: neon 5s infinite 1.3s; }
+  .ns2 { left: 0; color: #ffd36b; transform: rotate(5deg); box-shadow: 0 0 8px #ffae00, inset 0 0 8px #ffae00; text-shadow: 0 0 6px #ffae00; }
+  @media (prefers-reduced-motion: reduce) { .bub, .neon-sign, .hd h1 { animation: none !important; } }
   button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
-  .w { max-width: 520px; margin: 0 auto; padding: 0 14px; }
+  .w { position: relative; z-index: 2; max-width: 520px; margin: 0 auto; padding: 0 14px; }
   .row { display: flex; align-items: center; gap: 10px; }
   .sp { flex: 1; min-width: 0; }
   .hide { display: none !important; }
   .in { color: #6fd3a8; } .out { color: #ff7a7a; }
 
-  .tent { background: repeating-linear-gradient(90deg, #d62f2f 0 28px, #f0e6d8 28px 56px); height: 26px; border-radius: 0 0 50% 50% / 0 0 100% 100%; box-shadow: 0 6px 0 rgba(0,0,0,.3); }
-  .hd { text-align: center; padding: 18px 0 4px; position: relative; }
-  .hd h1 { font-family: "Do Hyeon", sans-serif; font-weight: 400; font-size: 40px; color: #ffcf5a; text-shadow: 0 0 8px rgba(255,180,60,.8), 0 0 22px rgba(255,120,40,.6); }
-  .lamp { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ffcf5a; box-shadow: 0 0 10px 3px rgba(255,200,90,.7); margin: 0 6px; vertical-align: middle; animation: flick 4s infinite; }
+  .hd { text-align: center; padding: 40px 0 4px; position: relative; }
+  .hd h1 { font-family: "Do Hyeon", sans-serif; font-weight: 400; font-size: 40px; color: #ffe9f5; text-shadow: 0 0 4px #fff, 0 0 10px #ff4fa8, 0 0 22px #ff2f8f, 0 0 44px #ff2f8f; animation: neon 7s infinite; }
+  .lamp { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8ff7ff; box-shadow: 0 0 10px 3px #2fd5ff; margin: 0 6px; vertical-align: middle; animation: flick 4s infinite; }
   @keyframes flick { 0%, 90%, 100% { opacity: 1; } 93% { opacity: .4; } 95% { opacity: 1; } }
-  .hd .s { font-size: 13px; color: #c9bfae; }
+  .hd .s { font-size: 13px; color: #b8f7ff; text-shadow: 0 0 6px #2fd5ff; }
   .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; margin: 0 4px 1px 6px; vertical-align: middle; }
   #liveTxt { margin-left: 4px; }
   .live-dot.stale { background: #f59e0b; } .live-dot.dead { background: #ef4444; }
 
-  .table { background: #2a2433; border: 1px solid #3a3346; border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
-  .k { font-size: 12.5px; color: #a99fb5; font-weight: 700; }
+  .table { background: rgba(16,8,18,.86); border: 1.5px solid rgba(255,79,168,.7); box-shadow: 0 0 14px rgba(255,79,168,.35), inset 0 0 18px rgba(255,79,168,.08); border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
+  .table.cy { border-color: rgba(47,213,255,.7); box-shadow: 0 0 14px rgba(47,213,255,.3), inset 0 0 18px rgba(47,213,255,.08); }
+  .k { font-size: 12.5px; color: #ffb8dc; font-weight: 700; }
   .big { font-family: "Do Hyeon", sans-serif; font-size: 40px; color: #fff; line-height: 1.15; }
   .sums { display: flex; gap: 14px; font-size: 13px; font-weight: 700; margin-top: 2px; flex-wrap: wrap; }
   .sync { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #8d839a; gap: 8px; }
@@ -106,9 +118,9 @@
 </style>
 </head>
 <body>
-  <div class="tent"></div>
+  <div id="bg"></div><div id="fx"></div>
   <div class="w">
-    <div class="hd">
+    <div class="hd"><div class="neon-sign ns2">소주 한잔</div><div class="neon-sign ns1">영업중</div>
       <h1><span class="lamp"></span>88즈 모임통장<span class="lamp"></span></h1>
       <div class="s">오늘도 한잔 할 돈은 있다<span id="liveDot" class="live-dot"></span><span id="liveTxt">불러오는 중…</span></div>
     </div>
@@ -131,7 +143,7 @@
         <div class="sync"><span id="syncTxt">잔액은 알림의 입출금으로 계산해요</span><button class="chip-btn hide" id="btnSync">🔄 앱 잔액과 맞추기</button></div>
       </div>
 
-      <div class="table">
+      <div class="table cy">
         <div class="h2"><div class="k">🍾 회비 한 병씩 (월 1만원)</div>
           <div class="mnav"><button id="feePrev">‹</button><span id="feeMonth"></span><button id="feeNext">›</button></div></div>
         <div class="row" style="justify-content:space-between"><div class="k" id="feeCount"></div></div>
@@ -160,9 +172,16 @@
           <button data-f="all" class="on">전체</button><button data-f="in">입금</button><button data-f="out">출금</button>
         </div>
       </div>
-      <div class="table"><div id="allList"></div></div>
+      <div class="table cy"><div id="allList"></div></div>
     </section>
   </div>
+  <script>
+    (function () {
+      var R = function (a, b) { return a + Math.random() * (b - a); }, h = "";
+      for (var i = 0; i < 26; i++) { var z = R(4, 14); h += "<i class=\"bub\" style=\"left:" + R(0, 100) + "%;width:" + z + "px;height:" + z + "px;--dx:" + R(-30, 30) + "px;animation-duration:" + R(6, 14) + "s;animation-delay:" + (-R(0, 14)) + "s\"></i>"; }
+      document.getElementById("fx").innerHTML = h;
+    })();
+  </script>
   <div class="demo hide" id="demoBadge">시안 · 가짜 데이터예요</div>
 
 <script type="module">
