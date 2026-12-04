@@ -609,9 +609,11 @@ async function startLive() {
     saveBase = n => setDoc(doc(db, ...root, "meta", "state"), { balance: n, at: serverTimestamp() });
     // 오늘 뭐 먹지? 후보·투표 (합쳐 쓰기라 여러 명이 동시에 눌러도 서로 덮어쓰지 않아요)
     const mref = doc(db, ...root, "menu", "current");
-    unsub.push(onSnapshot(mref, snap => setMenu(snap.data()), e => console.warn(e)));
+    let menuExists = false;
+    unsub.push(onSnapshot(mref, snap => { menuExists = snap.exists(); setMenu(snap.data()); }, e => console.warn(e)));
     menuOps = {
-      add: m => setDoc(mref, { menus: arrayUnion(m) }, { merge: true }),
+      // 처음 만들 때는 votes 칸도 같이 만들어야 규칙을 통과해요
+      add: m => menuExists ? setDoc(mref, { menus: arrayUnion(m) }, { merge: true }) : setDoc(mref, { menus: [m], votes: {} }),
       remove: m => setDoc(mref, { menus: arrayRemove(m) }, { merge: true }),
       vote: (n, m) => setDoc(mref, { votes: { [n]: m || deleteField() } }, { merge: true }),
       reset: () => setDoc(mref, { menus: [], votes: {} })
