@@ -179,7 +179,8 @@ function ago(ms) { const m = Math.floor((Date.now() - ms) / 60000); if (m < 1) r
        제목 "모임통장 출금 5,000원" / 내용 "모임통장(1098) → 홍길동"   (출금 형식은 실제 알림 보고 조정)  */
 function parse(r) {
   const title = r.title || "", text = r.text || "", all = title + " " + text;
-  if (!all.includes(ACCOUNT)) return null;                    // 모임통장과 무관한 알림
+  // 모임통장 자체의 알림만 (제목에 "모임"이 있는 것). 내 개인통장 → 모임통장 이체 알림(제목 "출금 …")은 이중 집계라 제외
+  if (!title.includes("모임")) return null;
   const m = all.match(/(입금|출금|결제|이체|취소)\s*([\d,]+)\s*원/);
   const parts = text.split(/\s*(?:→|->|⟶|➝)\s*/);
   let dir = null;
@@ -345,6 +346,23 @@ function takeCodeFromLink() {
   if (h) { localStorage.setItem(CODE_KEY, h); history.replaceState(null, "", location.pathname + location.search); }
   return localStorage.getItem(CODE_KEY) || "";
 }
+async function loadRaw(code) {
+  const out = []; let token = "";
+  do {
+    const u = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/moim88/${encodeURIComponent(code)}/raw`
+      + `?pageSize=300&key=${firebaseConfig.apiKey}` + (token ? `&pageToken=${encodeURIComponent(token)}` : "");
+    const r = await fetch(u);
+    if (r.status === 403) throw { code: "permission-denied" };
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    for (const d of j.documents || []) {
+      const f = d.fields || {};
+      out.push({ title: (f.title && f.title.stringValue) || "", text: (f.text && f.text.stringValue) || "", at: Date.parse(d.createTime) });
+    }
+    token = j.nextPageToken || "";
+  } while (token);
+  return out;
+}
 async function startLive() {
   const { initializeApp } = await import(`${SDK}/firebase-app.js`);
   const { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
@@ -367,10 +385,17 @@ async function startLive() {
       gate("🙅 입장 코드가 맞지 않아요.<br>단톡방의 입장 링크로 다시 들어와 주세요.");
     };
     show("main");
-    unsub.push(onSnapshot(query(collection(db, ...root, "raw"), orderBy("at", "desc"), limit(3000)), snap => {
-      raws = snap.docs.map(d => { const v = d.data(); return { title: v.title || "", text: v.text || "", at: v.at ? v.at.toMillis() : Date.now() }; });
-      rebuild();
-    }, wrong));
+    // 알림 원문은 REST로 읽어요: 폰이 시간을 따로 보내지 않아도 Firestore가 저장한 시각(createTime)을 쓸 수 있어서
+    let alive = true, timer = null;
+    const poll = async () => {
+      try { raws = await loadRaw(code); rebuild(); }
+      catch (e) { if (e.code === "permission-denied") { alive = false; return wrong(e); } console.warn(e); }
+      if (alive) timer = setTimeout(poll, 20000);
+    };
+    const onVis = () => { if (!document.hidden && alive) { clearTimeout(timer); poll(); } };
+    document.addEventListener("visibilitychange", onVis);
+    unsub.push(() => { alive = false; clearTimeout(timer); document.removeEventListener("visibilitychange", onVis); });
+    poll();
     unsub.push(onSnapshot(doc(db, ...root, "meta", "state"), snap => {
       const v = snap.data(); base = v && v.at ? { balance: v.balance, at: v.at.toMillis() } : null; rebuild();
     }, wrong));
