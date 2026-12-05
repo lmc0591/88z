@@ -114,6 +114,46 @@
   .wheel .wg { transform-origin: 0 0; }
   .wheel .pin { position: absolute; left: 50%; top: -6px; width: 0; height: 0; margin-left: -11px; border: 11px solid transparent; border-top: 20px solid #ff5a5a; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
   .ladder svg { width: 100%; display: block; margin-top: 8px; }
+  /* 누가 낸지 모르는 입금 → 멤버 연결 */
+  .tx.who-q { cursor: pointer; background: rgba(245,194,107,.07); border-radius: 10px; margin: 2px -6px; padding: 10px 6px; border-bottom-color: transparent; }
+  .tx.who-q .n { color: #f5c26b; }
+  .tx.who-q .ic { background: #4a3a18; }
+  .tag-q { display: inline-block; font-size: 10.5px; font-weight: 900; color: #2a1d05; background: #f5c26b; border-radius: 6px; padding: 1px 6px; margin-left: 5px; vertical-align: 1px; }
+  .tag-l { font-size: 10.5px; color: #8fd9b8; font-weight: 800; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 520px; background: #1f1828; border-top: 2px solid #f5c26b; border-radius: 18px 18px 0 0; padding: 18px 16px 22px; }
+  .sheet h3 { font-family: "Do Hyeon", sans-serif; font-weight: 400; font-size: 21px; color: #f5c26b; }
+  .sheet p { font-size: 12.5px; color: #c9bfae; margin: 6px 0 12px; line-height: 1.5; }
+  .sheet .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sheet .grid button { background: #3a3346; border-radius: 10px; padding: 11px 0; font-weight: 900; font-size: 15px; }
+  .sheet .grid button.on { background: #6fd3a8; color: #10291e; }
+  .sheet .row2 { display: flex; gap: 6px; margin-top: 12px; }
+  .sheet .row2 button { flex: 1; padding: 11px; border-radius: 10px; font-weight: 800; background: #2a2433; border: 1px solid #3a3346; }
+  /* 장부 검색 */
+  .search { display: flex; align-items: center; gap: 6px; margin-top: 10px; background: #14121f; border: 1px solid #3a3346; border-radius: 10px; padding: 0 10px; }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; color: #f5efe6; padding: 9px 0; font-size: 14px; outline: none; }
+  .search button { color: #8d839a; font-size: 13px; padding: 4px; }
+  mark { background: #ffcf5a; color: #2a1d05; border-radius: 3px; padding: 0 1px; }
+  /* 다음 모임 공지 */
+  .notice { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 11px 14px; border-radius: 14px; background: linear-gradient(90deg, rgba(255,207,90,.16), rgba(255,79,168,.12)); border: 1.5px dashed #ffcf5a; }
+  .notice .t { flex: 1; min-width: 0; }
+  .notice .t b { display: block; font-size: 15px; font-weight: 900; color: #fff3c4; word-break: keep-all; }
+  .notice .t small { font-size: 11px; color: #a99fb5; }
+  .notice .t b.ph { color: #8d839a; font-weight: 700; font-size: 13.5px; }
+  /* N빵 계산기 */
+  .nb-f { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #c9bfae; font-weight: 700; }
+  .nb-f label { min-width: 74px; }
+  .nb-f input { flex: 1; min-width: 0; background: #14121f; border: 1px solid #3a3346; border-radius: 10px; color: #f5efe6; padding: 9px 10px; font-size: 16px; font-weight: 800; text-align: right; }
+  .nb-f .u { font-size: 12px; color: #8d839a; }
+  .nb-st { display: flex; align-items: center; gap: 6px; }
+  .nb-st button { width: 30px; height: 30px; border-radius: 9px; background: #3a3346; font-weight: 900; font-size: 16px; }
+  .nb-st b { min-width: 26px; text-align: center; font-size: 16px; color: #fff; }
+  .nb-out { margin-top: 12px; text-align: center; background: #14121f; border-radius: 12px; padding: 12px; }
+  .nb-out .pp { font-family: "Do Hyeon", sans-serif; font-size: 34px; color: #ffcf5a; line-height: 1.1; }
+  .nb-out small { display: block; font-size: 11.5px; color: #a99fb5; margin-top: 3px; line-height: 1.5; }
+  .seg { display: inline-flex; background: #14121f; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 7px; color: #a99fb5; }
+  .seg button.on { background: #3a3346; color: #fff; }
   .demo { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: #ffcf5a; color: #2a1d05; font-size: 11.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px; z-index: 5; }
 </style>
 </head>
@@ -136,6 +176,11 @@
 
     <!-- 메인 -->
     <section id="mainView" class="hide">
+      <div class="notice" id="notice">
+        <span style="font-size:22px">📢</span>
+        <div class="t"><b id="noticeTxt" class="ph">다음 모임 공지를 한 줄 남겨 보세요</b><small id="noticeAt">예) 12/20(토) 7시 · 을지로 노포</small></div>
+        <button class="chip-btn" id="btnNotice">✏️ 수정</button>
+      </div>
       <div class="table">
         <div class="k">🍶 지금 테이블 위에 있는 돈</div>
         <div class="big" id="balance">-</div>
@@ -151,6 +196,17 @@
       </div>
 
       <div class="table" id="menuCard"></div>
+
+      <div class="table cy" id="nbCard">
+        <div class="h2"><div class="k">🧮 현장 N빵 계산기</div><button class="chip-btn" id="nbClear">초기화</button></div>
+        <div class="nb-f"><label>오늘 쓴 돈</label><input id="nbTotal" inputmode="numeric" placeholder="0"><span class="u">원</span></div>
+        <div class="nb-f"><label>통장에서 보탬</label><input id="nbFund" inputmode="numeric" placeholder="0"><span class="u">원</span></div>
+        <div class="mn-me" style="margin-top:10px">온 사람 <span id="nbCnt"></span><div class="mn-chips" id="nbWho"></div></div>
+        <div class="nb-f" style="justify-content:space-between"><span>멤버 말고 더 온 사람</span><span class="nb-st"><button id="nbGm">−</button><b id="nbG">0</b><button id="nbGp">＋</button></span></div>
+        <div class="nb-f" style="justify-content:space-between"><span>올림 단위</span><span class="seg" id="nbUnit"><button data-u="1">1원</button><button data-u="100">100원</button><button data-u="1000" class="on">1,000원</button></span></div>
+        <div class="nb-out"><div class="pp" id="nbPer">-</div><small id="nbDesc">금액과 온 사람을 넣으면 1인당 금액이 나와요</small></div>
+        <button class="mn-go" id="nbCopy" style="margin-top:10px">📋 단톡방에 보낼 문구 복사</button>
+      </div>
 
       <a class="arc" href="https://lmc0591.github.io/MC_Arcade/">🕹️ 2차는 오락실이지! →</a>
 
@@ -169,8 +225,9 @@
           <button class="chip-btn" id="btnAllPeriod">전체 기간</button></div>
         <div class="sums" id="allSums"></div>
         <div class="filters" style="margin-top:10px">
-          <button data-f="all" class="on">전체</button><button data-f="in">입금</button><button data-f="out">출금</button>
+          <button data-f="all" class="on">전체</button><button data-f="in">입금</button><button data-f="out">출금</button><button data-f="who">❓ 누군지 모름</button>
         </div>
+        <div class="search"><span>🔍</span><input id="allQ" type="search" placeholder="이름·가게·금액으로 찾기 (전체 기간)" autocomplete="off"><button id="allQx" class="hide">✕</button></div>
       </div>
       <div class="table cy"><div id="allList"></div></div>
     </section>
@@ -215,6 +272,11 @@ let feeYM = ym(Date.now());
 let allYM = ym(Date.now()), allPeriod = false, allFilter = "all";
 let saveBase = null;    // (balance) => Promise
 let isOwner = false;     // 잔액 맞추기 권한이 있는 기기인지
+let links = {};         // 누가 낸지 모르는 입금 → 멤버 연결 { "n:보낸이름" 또는 "t:시각|금액": 멤버 }
+let linkOps = null;     // { set(key, member|null) } → Promise
+let notice = null;      // { text, at(ms) }
+let noticeOps = null;   // { save(text) } → Promise
+let allQ = "";          // 전체 장부 검색어
 
 /* ===================== 유틸 ===================== */
 function ym(ms) { const d = new Date(ms); return d.getFullYear() * 100 + d.getMonth() + 1; }
@@ -276,8 +338,13 @@ function parse(r) {
   if (parts.length === 2) who = (dir === "in" ? parts[0] : parts[1]).trim();
   who = who.replace(new RegExp(`${ACCOUNT}\\(?${ACCOUNT_NO}?\\)?`), "").trim() || "(이름 없음)";
   if (!dir || !isFinite(amount)) return { at: r.at, unknown: true, raw: (title + " / " + text).trim() };
-  const member = MEMBERS.find(n => who.includes(n)) || null;
-  return { at: r.at, dir, amount, who, member, kind: m[1] };
+  let member = MEMBERS.find(n => who.includes(n)) || null, lk = null, linked = false;
+  if (dir === "in" && !member) {
+    // 이름이 있으면 그 이름으로 들어오는 입금 전부, 이름이 없으면 이 입금 하나만 연결
+    lk = who === "(이름 없음)" ? `t:${Math.floor(r.at / 60000)}|${amount}` : `n:${who}`;
+    if (MEMBERS.includes(links[lk])) { member = links[lk]; linked = true; }
+  }
+  return { at: r.at, dir, amount, who, member, kind: m[1], lk, linked };
 }
 
 function rebuild() {
@@ -303,10 +370,13 @@ function rebuild() {
 
 /* ===================== 그리기 ===================== */
 function txRow(t, withDate) {
-  if (t.unknown) return `<div class="tx unk"><div class="ic">❔</div><div class="sp"><div class="n">확인 필요한 알림</div><div class="s">${esc(t.raw)}</div></div><div class="r"><div class="b">${withDate ? shortDay(t.at) + " " : ""}${timeLabel(t.at)}</div></div></div>`;
-  const icon = t.dir === "in" ? (t.member ? "🍶" : "⬇️") : "🍖";
-  const label = t.dir === "in" && t.member && t.amount >= FEE ? `${esc(t.who)} · 회비` : esc(t.who);
-  return `<div class="tx"><div class="ic">${icon}</div><div class="sp"><div class="n">${label}</div><div class="s">${withDate ? shortDay(t.at) + " " : ""}${timeLabel(t.at)} · ${t.dir === "in" ? "입금" : "출금"}</div></div>
+  if (t.unknown) return `<div class="tx unk"><div class="ic">❔</div><div class="sp"><div class="n">확인 필요한 알림</div><div class="s">${hl(t.raw)}</div></div><div class="r"><div class="b">${withDate ? shortDay(t.at) + " " : ""}${timeLabel(t.at)}</div></div></div>`;
+  const icon = t.dir === "in" ? (t.member ? "🍶" : "❓") : "🍖";
+  const nm = hl(t.who);
+  const label = t.dir === "in" && t.member && t.amount >= FEE ? `${nm} · 회비` : nm;
+  const ask = t.lk && !t.linked;
+  const sub = ask ? `<span class="tag-q">누구 돈? 눌러서 연결</span>` : t.linked ? ` · <span class="tag-l">🔗 ${t.member} 몫</span>` : "";
+  return `<div class="tx${ask ? " who-q" : ""}"${t.lk ? ` data-lk="${esc(t.lk)}" data-who="${esc(t.who)}" data-amt="${t.amount}" data-at="${t.at}" style="cursor:pointer"` : ""}><div class="ic">${icon}</div><div class="sp"><div class="n">${label}</div><div class="s">${withDate ? shortDay(t.at) + " " : ""}${timeLabel(t.at)} · ${t.dir === "in" ? "입금" : "출금"}${sub}</div></div>
     <div class="r"><div class="a ${t.dir}">${t.dir === "in" ? "+" : "−"}${won(t.amount)}</div>${t.after != null ? `<div class="b">${won(t.after)}</div>` : ""}</div></div>`;
 }
 
@@ -355,21 +425,42 @@ function render(bal) {
   renderAll();
 }
 
+/* 검색어 강조 (esc 한 뒤에 감싸요) — 전체 장부를 그릴 때만 */
+let hlOn = false;
+function hl(s) {
+  const e = esc(s); if (!allQ || !hlOn) return e;
+  const q = esc(allQ).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return e.replace(new RegExp(q, "gi"), m => `<mark>${m}</mark>`);
+}
+function txMatch(t, q) {
+  const qd = q.replace(/[,원\s]/g, "");
+  const hay = t.unknown ? t.raw : [t.who, t.member || "", t.dir === "in" ? "입금" : "출금"].join(" ");
+  if (hay.toLowerCase().includes(q.toLowerCase())) return true;
+  return !t.unknown && /^\d+$/.test(qd) && String(t.amount).includes(qd);
+}
+
 function renderAll() {
-  $("allMonth").textContent = allPeriod ? "전체 기간" : ymLabel(allYM);
+  const searching = !!allQ;
+  $("allMonth").textContent = searching ? `🔍 '${allQ}'` : allPeriod ? "전체 기간" : ymLabel(allYM);
   $("btnAllPeriod").textContent = allPeriod ? "월별로 보기" : "전체 기간";
-  $("allPrev").disabled = allPeriod; $("allNext").disabled = allPeriod || allYM >= ym(Date.now());
-  let list = allPeriod ? txs : txs.filter(t => ym(t.at) === allYM);
+  $("btnAllPeriod").classList.toggle("hide", searching);
+  $("allPrev").disabled = allPeriod || searching; $("allNext").disabled = allPeriod || searching || allYM >= ym(Date.now());
+  let list = searching ? txs.filter(t => txMatch(t, allQ)) : allPeriod ? txs : txs.filter(t => ym(t.at) === allYM);
   const [i, o] = sums(list);
   $("allSums").innerHTML = `<span class="in">입금 +${won(i)}</span><span class="out">출금 −${won(o)}</span><span style="color:#a99fb5">${list.length}건</span>`;
-  if (allFilter !== "all") list = list.filter(t => !t.unknown && t.dir === allFilter);
-  if (!list.length) { $("allList").innerHTML = `<div class="empty">이 기간에는 내역이 없어요</div>`; return; }
+  if (allFilter === "who") list = list.filter(t => t.lk && !t.linked);
+  else if (allFilter !== "all") list = list.filter(t => !t.unknown && t.dir === allFilter);
+  const whoN = txs.filter(t => t.lk && !t.linked).length;
+  const wb = document.querySelector('.filters [data-f="who"]'); if (wb) wb.textContent = `❓ 누군지 모름${whoN ? " " + whoN : ""}`;
+  if (!list.length) { $("allList").innerHTML = `<div class="empty">${searching ? "찾는 내역이 없어요" : allFilter === "who" ? "누군지 모르는 입금이 없어요 👍" : "이 기간에는 내역이 없어요"}</div>`; return; }
   let html = "", lastDay = "";
+  hlOn = true;
   for (const t of list) {
-    const d = (allPeriod ? `${new Date(t.at).getFullYear()}년 ` : "") + dayLabel(t.at);
+    const d = (allPeriod || searching ? `${new Date(t.at).getFullYear()}년 ` : "") + dayLabel(t.at);
     if (d !== lastDay) { html += `<div class="day">${d}</div>`; lastDay = d; }
     html += txRow(t, false);
   }
+  hlOn = false;
   $("allList").innerHTML = html;
 }
 
@@ -399,6 +490,90 @@ $("btnSync").onclick = async () => {
   try { await saveBase(n); } catch (e) { alert("저장하지 못했어요: " + (e.code || e.message)); }
 };
 setInterval(() => { if (raws.length) rebuild(); }, 60000);   // "N분 전" 갱신
+
+/* ===================== 장부 검색 ===================== */
+$("allQ").addEventListener("input", e => { allQ = e.target.value.trim(); $("allQx").classList.toggle("hide", !allQ); renderAll(); });
+$("allQx").onclick = () => { $("allQ").value = ""; allQ = ""; $("allQx").classList.add("hide"); renderAll(); };
+
+/* ===================== 누가 낸지 모르는 입금 → 멤버 연결 ===================== */
+document.addEventListener("click", e => {
+  const row = e.target.closest(".tx[data-lk]"); if (!row) return;
+  const lk = row.dataset.lk, who = row.dataset.who, cur = links[lk] || "";
+  const byName = lk.startsWith("n:");
+  const bg = document.createElement("div");
+  bg.className = "sheet-bg";
+  bg.innerHTML = `<div class="sheet">
+    <h3>🍶 이 돈은 누구 몫?</h3>
+    <p><b>${esc(who)}</b> · +${won(Number(row.dataset.amt))} · ${shortDay(Number(row.dataset.at))} ${timeLabel(Number(row.dataset.at))}<br>
+    ${byName ? `고르면 <b>'${esc(who)}'</b> 이름으로 들어온 입금은 앞으로도 그 친구 회비로 쳐요.` : "이 입금 하나만 그 친구 회비로 쳐요."}</p>
+    <div class="grid">${MEMBERS.map(n => `<button data-m="${n}" class="${cur === n ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div class="row2">${cur ? `<button data-m="">🔗 연결 끊기</button>` : ""}<button data-x>닫기</button></div></div>`;
+  const close = () => bg.remove();
+  bg.onclick = ev => {
+    if (ev.target === bg || ev.target.hasAttribute("data-x")) return close();
+    const b = ev.target.closest("[data-m]"); if (!b) return;
+    const m = b.dataset.m;
+    close();
+    if (m === cur) return;
+    Promise.resolve(linkOps && linkOps.set(lk, m || null)).catch(err => alert("저장하지 못했어요: " + (err.code || err.message)));
+  };
+  document.body.appendChild(bg);
+});
+function setLinks(v) { links = (v && v.map) || {}; rebuild(); }
+
+/* ===================== 다음 모임 한 줄 공지 ===================== */
+function setNotice(v) {
+  notice = v && v.text ? { text: v.text, at: v.at && v.at.toMillis ? v.at.toMillis() : (v.at || Date.now()) } : null;
+  $("noticeTxt").textContent = notice ? notice.text : "다음 모임 공지를 한 줄 남겨 보세요";
+  $("noticeTxt").classList.toggle("ph", !notice);
+  $("noticeAt").textContent = notice ? `${ago(notice.at)} 수정` : "예) 12/20(토) 7시 · 을지로 노포";
+}
+$("btnNotice").onclick = () => {
+  const v = prompt("다음 모임 공지 (40자까지)\n비우고 확인하면 공지를 내려요", notice ? notice.text : "");
+  if (v == null) return;
+  const t = v.trim().slice(0, 40);
+  Promise.resolve(noticeOps && noticeOps.save(t)).catch(err => alert("저장하지 못했어요: " + (err.code || err.message)));
+};
+
+/* ===================== 현장 N빵 계산기 (내 폰에서만 계산) ===================== */
+const NB_KEY = "moim88_nb";
+let nb = { total: 0, fund: 0, who: [...MEMBERS], guests: 0, unit: 1000 };
+try { Object.assign(nb, JSON.parse(localStorage.getItem(NB_KEY) || "{}")); } catch (e) {}
+const nbNum = v => Number(String(v).replace(/[^\d]/g, "")) || 0;
+function nbCalc() {
+  const need = Math.max(0, nb.total - nb.fund), n = nb.who.length + nb.guests;
+  const per = n ? Math.ceil(need / n / nb.unit) * nb.unit : 0;
+  return { need, n, per, rest: per * n - need };
+}
+function renderNb() {
+  localStorage.setItem(NB_KEY, JSON.stringify(nb));
+  $("nbWho").innerHTML = MEMBERS.map(n => `<button class="mn-chip ${nb.who.includes(n) ? "on" : ""}" data-nb="${n}">${n}</button>`).join("");
+  $("nbG").textContent = nb.guests;
+  $("nbCnt").textContent = `(${nb.who.length + nb.guests}명)`;
+  document.querySelectorAll("#nbUnit button").forEach(b => b.classList.toggle("on", Number(b.dataset.u) === nb.unit));
+  const c = nbCalc();
+  if (!nb.total || !c.n) { $("nbPer").textContent = "-"; $("nbDesc").textContent = "금액과 온 사람을 넣으면 1인당 금액이 나와요"; return; }
+  $("nbPer").textContent = `1인 ${won(c.per)}`;
+  $("nbDesc").innerHTML = `${won(nb.total)}${nb.fund ? ` − 통장 ${won(nb.fund)}` : ""} = ${won(c.need)} ÷ ${c.n}명`
+    + (c.rest ? `<br>올림해서 <b style="color:#6fd3a8">${won(c.rest)}</b> 남아요 → 통장에 넣기 🍶` : "");
+}
+$("nbTotal").addEventListener("input", e => { nb.total = nbNum(e.target.value); e.target.value = nb.total ? num(nb.total) : ""; renderNb(); });
+$("nbFund").addEventListener("input", e => { nb.fund = nbNum(e.target.value); e.target.value = nb.fund ? num(nb.fund) : ""; renderNb(); });
+$("nbWho").onclick = e => { const b = e.target.closest("[data-nb]"); if (!b) return; const n = b.dataset.nb; nb.who = nb.who.includes(n) ? nb.who.filter(x => x !== n) : MEMBERS.filter(x => x === n || nb.who.includes(x)); renderNb(); };
+$("nbGm").onclick = () => { nb.guests = Math.max(0, nb.guests - 1); renderNb(); };
+$("nbGp").onclick = () => { nb.guests = Math.min(30, nb.guests + 1); renderNb(); };
+$("nbUnit").onclick = e => { const b = e.target.closest("[data-u]"); if (!b) return; nb.unit = Number(b.dataset.u); renderNb(); };
+$("nbClear").onclick = () => { nb = { total: 0, fund: 0, who: [...MEMBERS], guests: 0, unit: nb.unit }; $("nbTotal").value = ""; $("nbFund").value = ""; renderNb(); };
+$("nbCopy").onclick = async () => {
+  const c = nbCalc(); if (!nb.total || !c.n) return alert("오늘 쓴 돈과 온 사람을 먼저 넣어 주세요");
+  const txt = `🍶 88즈 N빵\n총 ${won(nb.total)}${nb.fund ? ` (통장에서 ${won(nb.fund)} 보탬)` : ""}\n👉 1인 ${won(c.per)} × ${c.n}명`
+    + `\n온 사람: ${nb.who.join(", ")}${nb.guests ? ` 외 ${nb.guests}명` : ""}` + (c.rest ? `\n남는 ${won(c.rest)}은 모임통장으로!` : "");
+  try { await navigator.clipboard.writeText(txt); $("nbCopy").textContent = "✅ 복사했어요! 단톡방에 붙여넣기"; }
+  catch (e) { prompt("아래 문구를 복사해 주세요", txt); }
+  setTimeout(() => $("nbCopy").textContent = "📋 단톡방에 보낼 문구 복사", 2500);
+};
+$("nbTotal").value = nb.total ? num(nb.total) : ""; $("nbFund").value = nb.fund ? num(nb.fund) : "";
+renderNb();
 
 /* ===================== 오늘 뭐 먹지? (투표 · 룰렛 · 사다리) =====================
    후보와 투표는 다 같이 보는 곳(moim88/{코드}/menu/current)에 저장, 룰렛·사다리는 누른 사람 화면에서만 돌아요. */
@@ -549,8 +724,12 @@ function startDemo() {
     { ...IN("이민철", 10000), at: D(12, 1, 10, 30) }, { ...IN("이기종", 10000), at: D(12, 1, 18, 15) },
     { ...IN("김준용", 10000), at: D(12, 2, 20, 41) }, { ...IN("박재완", 10000), at: D(12, 3, 9, 2) },
     { ...IN("정동규", 5000), at: D(12, 3, 21, 20) }, { ...OUT("고기집", 86500), at: D(12, 4, 13, 10) },
-    { ...IN("이민철", 1), at: D(12, 4, 15, 45) }
+    { ...IN("이민철", 1), at: D(12, 4, 15, 45) }, { ...IN("김영희", 10000), at: D(12, 2, 11, 3) },
+    { ...IN("한서준", 20000), at: D(12, 3, 18, 22) }, { ...OUT("노포곱창", 98000), at: D(11, 28, 22, 40) }
   ];
+  linkOps = { set: async (k, m) => { const v = { ...links }; if (m) v[k] = m; else delete v[k]; setLinks({ map: v }); } };
+  noticeOps = { save: async t => setNotice(t ? { text: t, at: Date.now() } : null) };
+  setNotice({ text: "12/20(토) 저녁 7시 · 을지로 노포 🍶", at: Date.now() - 3 * 3600000 });
   base = { balance: 1250055, at: D(12, 4, 15, 50) };
   saveBase = async n => { base = { balance: n, at: Date.now() }; rebuild(); };
   menuOps = {
@@ -638,6 +817,14 @@ async function startLive() {
       reset: () => setDoc(mref, { menus: [], votes: {} })
     };
     renderMenu();
+    // 누가 낸지 모르는 입금 → 멤버 연결 (보낸 이름 / 입금 하나 단위)
+    const lref = doc(db, ...root, "extra", "links");
+    unsub.push(onSnapshot(lref, snap => setLinks(snap.data()), e => console.warn(e)));
+    linkOps = { set: (k, m) => setDoc(lref, { map: { [k]: m || deleteField() } }, { merge: true }) };
+    // 다음 모임 한 줄 공지
+    const nref = doc(db, ...root, "extra", "notice");
+    unsub.push(onSnapshot(nref, snap => setNotice(snap.data()), e => console.warn(e)));
+    noticeOps = { save: t => setDoc(nref, { text: t, at: serverTimestamp() }) };
   };
 
   $("btnEnter").onclick = () => {
